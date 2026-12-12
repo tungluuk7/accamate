@@ -1,9 +1,11 @@
+import typography from '@tailwindcss/typography';
 import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/features/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   darkMode: 'class', // Sử dụng class để toggle Dark/Light mode
@@ -44,9 +46,6 @@ const config: Config = {
       }
     },
   },
-  // Tìm phần plugins ở cuối file và sửa thành như sau:
-  plugins: [
-    require('@tailwindcss/typography'),
-  ],
+  plugins: [typography],
 };
 export default config;

@@ -2,11 +2,23 @@
 
 import { LogIn } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+
+function SignInError() {
+  const reason = useSearchParams().get('error');
+  if (reason === 'session') {
+    return <p role="alert" className="mb-4">We couldn’t verify your session. Please sign in again.</p>;
+  }
+  if (reason === 'callback') {
+    return <p role="alert" className="mb-4">Google sign-in didn’t finish. Please try again.</p>;
+  }
+  return null;
+}
 
 export default function LoginPage() {
   const router = useRouter();
+  const [status, setStatus] = useState<'idle' | 'pending' | 'failed'>('idle');
 
   useEffect(() => {
     // Lắng nghe sự thay đổi trạng thái đăng nhập
@@ -21,16 +33,16 @@ export default function LoginPage() {
   }, [router]);
   
   const handleGoogleLogin = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        // Sau khi đăng nhập thành công, tự động chuyển về dashboard
-        redirectTo: `${window.location.origin}/auth/callback`
-      }
-    });
-
-    if (error) {
-      console.error("Login error:", error.message);
+    setStatus('pending');
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) throw error;
+    } catch (error) {
+      console.error('Google sign-in failed', error);
+      setStatus('failed');
     }
   };
 
@@ -47,14 +59,18 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Đã thêm type="button" để ngăn chặn hành động submit mặc định sinh ra lỗi dấu # */}
+        {status === 'idle' && <Suspense fallback={null}><SignInError /></Suspense>}
+        {status === 'failed' && (
+          <p role="alert" className="mb-4">Couldn’t start Google sign-in. Please try again.</p>
+        )}
         <button 
           type="button" 
+          disabled={status === 'pending'}
           onClick={handleGoogleLogin}
           className="w-full flex items-center justify-center gap-3 bg-acca hover:bg-acca-dark text-white py-3 px-4 rounded transition-colors font-medium"
         >
           <LogIn className="w-5 h-5" />
-          <span>Sign in with Google</span>
+          <span>{status === 'pending' ? 'Connecting…' : 'Sign in with Google'}</span>
         </button>
         
       </div>

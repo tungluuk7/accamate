@@ -1,39 +1,33 @@
-import { cookies } from 'next/headers';
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import type { Database } from '@/lib/supabase/database.types';
 
-export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
-  const code = searchParams.get('code');
+export async function GET(request: NextRequest) {
+  const code = request.nextUrl.searchParams.get('code');
+  const failed = NextResponse.redirect(new URL('/login?error=callback', request.url));
+  if (!code || request.nextUrl.searchParams.has('error')) return failed;
 
-  // Nếu Google trả về mã xác thực code
-  if (code) {
-    const cookieStore = await cookies();
-    const supabase = createServerClient(
+  const success = NextResponse.redirect(new URL('/dashboard', request.url));
+  try {
+    const supabase = createServerClient<Database>(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       {
         cookies: {
-          getAll() {
-            return cookieStore.getAll();
-          },
-          setAll(cookiesToSet) {
-            try {
-              cookiesToSet.forEach(({ name, value, options }) =>
-                cookieStore.set(name, value, options)
-              );
-            } catch (error) {
-              // Xử lý lỗi an toàn cho Server Components
+          getAll: () => request.cookies.getAll(),
+          setAll(cookies) {
+            for (const { name, value, options } of cookies) {
+              success.cookies.set(name, value, options);
             }
           },
         },
       }
     );
-    
-    // Quy đổi mã lấy Session Cookie
-    await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) throw error;
+    return data.session ? success : failed;
+  } catch (error) {
+    console.error('Sign-in callback failed', error);
+    return failed;
   }
-
-  // Sau khi đóng dấu Cookie xong, mới cho qua Dashboard
-  return NextResponse.redirect(`${origin}/dashboard`);
 }

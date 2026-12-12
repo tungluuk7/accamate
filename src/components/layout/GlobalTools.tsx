@@ -3,17 +3,15 @@
 import { useTheme } from "next-themes";
 import { useAudio } from "@/components/providers/AudioProvider";
 import { Moon, Sun, Volume2, VolumeX } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
+
+const subscribe = () => () => {};
 
 export function GlobalTools() {
   const { theme, setTheme } = useTheme();
   const { isPlaying, togglePlay } = useAudio();
-  const [mounted, setMounted] = useState(false);
-
-  // Tránh lỗi Hydration mismatch của Next.js khi dùng next-themes
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // Render the theme controls only after hydration.
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
   if (!mounted) return null;
 
