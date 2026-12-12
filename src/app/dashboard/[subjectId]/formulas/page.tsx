@@ -1,6 +1,6 @@
 "use client";
 
-import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useCallback, useState } from 'react';
@@ -27,50 +27,30 @@ export default function FormulaBookPage() {
   );
 
   return (
-    <div className="min-h-screen bg-surface dark:bg-background-dark p-8 transition-colors">
-      <div className="max-w-4xl mx-auto space-y-6">
-
-        {/* Header & Search */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <PageHeader title="Formula Book" icon={<Calculator className="text-acca" />} />
-
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-secondary" />
-            <input
-              aria-label="Search formulas"
-              type="search"
-              placeholder="Search formulas..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-background dark:bg-surface-dark border border-border dark:border-border-dark rounded-md focus:outline-none focus:border-acca w-full md:w-64"
-            />
-          </div>
-        </div>
-
-        {/* Formula Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredFormulas.length === 0 ? (
-            <div className="col-span-full py-20 text-center text-text-secondary">No formulas found.</div>
-          ) : (
-            filteredFormulas.map((f) => (
-              <Card key={f.id} className="p-6 hover:border-acca transition-all group">
-                <h3 className="text-lg font-bold text-acca mb-3">{f.title}</h3>
-
-                {/* 2. Sử dụng BlockMath thay cho thẻ div text thường */}
-                <div className="bg-surface dark:bg-background-dark p-4 rounded-md text-center border border-dashed border-border dark:border-border-dark mb-4 overflow-x-auto text-text-primary dark:text-text-darkPrimary">
-                  <BlockMath math={f.formula_content} />
-                </div>
-
-                {f.explanation && (
-                  <div className="flex gap-2 text-sm text-text-secondary">
-                    <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                    <p className="italic">{f.explanation}</p>
-                  </div>
-                )}
-              </Card>
-            ))
-          )}
-        </div>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <PageHeader eyebrow={subjectId} title="Formula Book" icon={<Calculator />} />
+      <label className="block max-w-xl font-bold">
+        Search formulas
+        <span className="relative mt-2 block">
+          <Search className="absolute left-4 top-4 text-muted-foreground" size={20} />
+          <input type="search" placeholder="Title or formula" value={searchTerm}
+            onChange={event => setSearchTerm(event.target.value)} className="field pl-12" />
+        </span>
+      </label>
+      <p role="status" className="text-sm font-bold text-muted-foreground">{filteredFormulas.length} of {formulas.length} {formulas.length === 1 ? 'formula' : 'formulas'}</p>
+      {!filteredFormulas.length && <EmptyState title="No formulas found." icon={<Calculator />} />}
+      <div className="grid gap-5 md:grid-cols-2">
+        {filteredFormulas.map(f => (
+          <article key={f.id} className="panel">
+            <h2 className="text-xl">{f.title}</h2>
+            <div className="math my-4 rounded-2xl bg-sky px-4 py-3 text-center">
+              <BlockMath math={f.formula_content} />
+            </div>
+            {f.explanation && <p className="flex gap-2 text-muted-foreground">
+              <Info className="mt-1 text-info" size={18} />{f.explanation}
+            </p>}
+          </article>
+        ))}
       </div>
     </div>
   );

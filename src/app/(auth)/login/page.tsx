@@ -1,17 +1,19 @@
 "use client";
 
+import { Mate, PublicHeader } from '@/components/layout/Brand';
+import { Button } from '@/components/ui/Button';
 import { LogIn } from 'lucide-react';
-import { supabase } from '@/lib/supabase/client';
+import { getSupabase, signInConfigured } from '@/lib/supabase/client';
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 function SignInError() {
   const reason = useSearchParams().get('error');
   if (reason === 'session') {
-    return <p role="alert" className="mb-4">We couldn’t verify your session. Please sign in again.</p>;
+    return <p role="alert" className="feedback mb-4 bg-coral text-destructive">We couldn’t verify your session. Please sign in again.</p>;
   }
   if (reason === 'callback') {
-    return <p role="alert" className="mb-4">Google sign-in didn’t finish. Please try again.</p>;
+    return <p role="alert" className="feedback mb-4 bg-coral text-destructive">Google sign-in didn’t finish. Please try again.</p>;
   }
   return null;
 }
@@ -21,21 +23,21 @@ export default function LoginPage() {
   const [status, setStatus] = useState<'idle' | 'pending' | 'failed'>('idle');
 
   useEffect(() => {
-    // Lắng nghe sự thay đổi trạng thái đăng nhập
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    if (!signInConfigured) return;
+    const { data: { subscription } } = getSupabase().auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session) {
         router.push('/dashboard');
-        router.refresh(); // Làm mới để Middleware cập nhật quyền truy cập
+        router.refresh();
       }
     });
 
     return () => subscription.unsubscribe();
   }, [router]);
-  
+
   const handleGoogleLogin = async () => {
     setStatus('pending');
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { error } = await getSupabase().auth.signInWithOAuth({
         provider: 'google',
         options: { redirectTo: `${window.location.origin}/auth/callback` },
       });
@@ -47,33 +49,30 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface dark:bg-background-dark transition-colors duration-300">
-      <div className="w-full max-w-md p-8 bg-background dark:bg-surface-dark rounded-md shadow-sm border border-border dark:border-border-dark flex flex-col items-center">
-        
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-text-primary dark:text-text-darkPrimary mb-2">
-            AccaMate
-          </h1>
-          <p className="text-sm text-text-secondary dark:text-text-darkSecondary">
-            Personalized ACCA Study Hub
+    <>
+      <PublicHeader login />
+      <main id="main" className="mx-auto grid min-h-[calc(100svh-6rem)] max-w-5xl content-center items-center gap-3 px-5 py-8 md:grid-cols-2 md:gap-12">
+        <Mate className="mx-auto w-[min(66vw,18rem)] md:w-full" />
+        <div className="panel raised mx-auto w-full max-w-md text-center sm:p-10">
+          <p className="eyebrow mb-2">ACCA study hub</p>
+          <h1>Welcome to AccaMate</h1>
+          <p className="mb-7 mt-3 text-lg text-muted-foreground">
+            Sign in to choose your paper, save notes and track every question you master.
           </p>
+          {!signInConfigured && (
+            <p role="status" className="feedback mb-4 bg-cream text-gold">
+              Sign-in is unavailable until Supabase is configured.
+            </p>
+          )}
+          {status === 'idle' && signInConfigured && <Suspense fallback={null}><SignInError /></Suspense>}
+          {status === 'failed' && (
+            <p role="alert" className="feedback mb-4 bg-coral text-destructive">Couldn’t start Google sign-in. Please try again.</p>
+          )}
+          <Button size="large" className="w-full" disabled={!signInConfigured || status === 'pending'} onClick={handleGoogleLogin}>
+            <LogIn size={22} /> {status === 'pending' ? 'Connecting…' : 'Sign in with Google'}
+          </Button>
         </div>
-
-        {status === 'idle' && <Suspense fallback={null}><SignInError /></Suspense>}
-        {status === 'failed' && (
-          <p role="alert" className="mb-4">Couldn’t start Google sign-in. Please try again.</p>
-        )}
-        <button 
-          type="button" 
-          disabled={status === 'pending'}
-          onClick={handleGoogleLogin}
-          className="w-full flex items-center justify-center gap-3 bg-acca hover:bg-acca-dark text-white py-3 px-4 rounded transition-colors font-medium"
-        >
-          <LogIn className="w-5 h-5" />
-          <span>{status === 'pending' ? 'Connecting…' : 'Sign in with Google'}</span>
-        </button>
-        
-      </div>
-    </div>
+      </main>
+    </>
   );
 }

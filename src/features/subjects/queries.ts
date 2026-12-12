@@ -1,9 +1,10 @@
-import { requireUser, supabase } from '@/lib/supabase/client';
+import { requireUser, getSupabase } from '@/lib/supabase/client';
 import { subjectProgress } from '@/features/progress/summary';
 import { readPages } from '@/lib/supabase/readPages';
 
 export async function loadSubject(subjectId: string) {
   const user = await requireUser();
+  const supabase = getSupabase();
   const [{ data: settings }, chapters, resourcesList, rows] = await Promise.all([
     supabase.from('user_settings')
       .select('exam_date').eq('user_id', user.id).maybeSingle().throwOnError(),
@@ -32,7 +33,7 @@ export type SubjectData = Awaited<ReturnType<typeof loadSubject>>;
 
 export async function updateExamDate(newDate: string) {
   const user = await requireUser();
-  await supabase.from('user_settings')
+  await getSupabase().from('user_settings')
     .upsert({ user_id: user.id, exam_date: newDate || null })
     .throwOnError();
 }

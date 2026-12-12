@@ -17,6 +17,7 @@ export function QuizSession({ subjectId, topicId, resume }: {
 }) {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [score, setScore] = useState(0);
   const load = useCallback(() => loadQuiz(subjectId, topicId, resume), [subjectId, topicId, resume]);
   const result = useResource(load);
 
@@ -42,7 +43,12 @@ export function QuizSession({ subjectId, topicId, resume }: {
       currentIndex={currentIndex}
       total={questions.length}
       onExit={exit}
-      onNext={isLast ? exit : () => setCurrentIndex(currentIndex + 1)}
+      score={score}
+      onNext={correct => {
+        if (isLast) return exit();
+        if (correct) setScore(value => value + 1);
+        setCurrentIndex(currentIndex + 1);
+      }}
     />
   );
 }

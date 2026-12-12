@@ -1,6 +1,7 @@
-import { Card } from '@/components/ui/Card';
-import { useRef, useState } from 'react';
-import { AlertCircle, Calendar, Clock } from 'lucide-react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/Button';
+import { useState } from 'react';
+import { ChevronLeft, Calendar } from 'lucide-react';
 import { ACCA_SUBJECTS } from '@/lib/constants';
 import { updateExamDate } from './queries';
 
@@ -8,7 +9,7 @@ function daysUntil(targetDate: string) {
   if (!targetDate) return null;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  return Math.ceil((new Date(targetDate).getTime() - today.getTime()) / 86_400_000);
+  return Math.round((new Date(targetDate + 'T00:00:00').getTime() - today.getTime()) / 86_400_000);
 }
 
 export function SubjectHeader({ subjectId, initialDate }: { subjectId: string; initialDate: string }) {
@@ -17,7 +18,6 @@ export function SubjectHeader({ subjectId, initialDate }: { subjectId: string; i
   const [savingDate, setSavingDate] = useState(false);
   const [failedDate, setFailedDate] = useState<string | null>(null);
   const daysRemaining = daysUntil(examDate);
-  const dateInputRef = useRef<HTMLInputElement>(null);
 
   const saveExamDate = async (newDate: string) => {
     setSavingDate(true);
@@ -33,41 +33,31 @@ export function SubjectHeader({ subjectId, initialDate }: { subjectId: string; i
     }
   };
 
-  const openDatePicker = () => {
-    if (!savingDate && dateInputRef.current) {
-      try { dateInputRef.current.showPicker(); }
-      catch { dateInputRef.current.click(); }
-    }
-  };
-
   return (
-    <>
-      <Card className="p-6 flex justify-between items-center relative">
-        <div>
-          <h1 className="text-3xl font-bold text-acca flex items-center gap-3">{subjectId} - {subjectName}</h1>
-          <p className="text-text-secondary dark:text-text-darkSecondary mt-2">Keep up the good work!</p>
+    <header>
+      <Link href="/dashboard" className="btn btn-link mb-3"><ChevronLeft size={18} /> All subjects</Link>
+      <div className="rounded-[20px] bg-blush p-5 sm:p-7">
+        <p className="eyebrow">{subjectId} · ACCA</p>
+        <h1 className="mb-5 mt-1">{subjectName}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex min-w-0 flex-wrap items-center gap-3 font-bold">
+            <span className="flex items-center gap-2"><Calendar size={20} className="text-brand" /> Exam date</span>
+            <input type="date" value={examDate} disabled={savingDate}
+              onChange={event => saveExamDate(event.target.value)} className="field w-auto max-w-full px-2 py-2" />
+          </label>
+          {daysRemaining !== null && <span className="badge bg-card">
+            {daysRemaining < 0 ? 'Exam date passed' : daysRemaining === 0 ? 'Exam today' : `${daysRemaining} days until exam`}
+          </span>}
         </div>
-        <div className="relative group">
-          <div onClick={openDatePicker} className="flex items-center gap-2 bg-surface dark:bg-background-dark px-4 py-2 rounded-full border border-border dark:border-border-dark text-text-primary dark:text-text-darkPrimary cursor-pointer hover:border-acca transition-colors">
-            {daysRemaining !== null && daysRemaining >= 0 ? (
-              <><Clock className="w-4 h-4 text-acca" /><span className="text-sm font-medium">{daysRemaining} days until exam</span></>
-            ) : daysRemaining !== null && daysRemaining < 0 ? (
-              <><AlertCircle className="w-4 h-4 text-acca" /><span className="text-sm font-medium">Exam date passed!</span></>
-            ) : (
-              <><Calendar className="w-4 h-4 text-acca" /><span className="text-sm font-medium">Set exam date</span></>
-            )}
-          </div>
-          <input ref={dateInputRef} type="date" value={examDate} disabled={savingDate} onChange={event => saveExamDate(event.target.value)} className="absolute w-0 h-0 opacity-0 overflow-hidden" />
-        </div>
-      </Card>
-
-      {savingDate && <p role="status">Saving exam date…</p>}
-      {failedDate !== null && (
-        <p role="alert" className="text-acca">
-          Couldn’t {failedDate ? `save exam date ${failedDate}` : 'clear the exam date'}.{' '}
-          <button className="underline" onClick={() => saveExamDate(failedDate)}>Retry</button>
-        </p>
-      )}
-    </>
+        <p className="mt-2 text-sm text-muted-foreground">This date applies to all subjects.</p>
+        {savingDate && <p role="status">Saving exam date…</p>}
+        {failedDate !== null && (
+          <p role="alert" className="feedback mt-3 bg-coral text-destructive">
+            Couldn’t {failedDate ? `save exam date ${failedDate}` : 'clear the exam date'}.
+            <Button size="compact" variant="outline" onClick={() => saveExamDate(failedDate)}>Retry</Button>
+          </p>
+        )}
+      </div>
+    </header>
   );
 }

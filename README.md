@@ -9,14 +9,14 @@ Use Node.js 24 and npm, matching CI. Run commands from the repository root. For 
 1. Install the locked dependencies with `npm ci`.
 2. Copy [.env.example](.env.example) to `.env.local`. In PowerShell use `Copy-Item .env.example .env.local`. On macOS or Linux use `cp .env.example .env.local`. Keep an existing local configuration if you have one.
 3. Set both values from the same Supabase project and [configure Google sign-in](docs/supabase.md#google-sign-in).
-4. Run `npm run dev`. Open [the login page](http://localhost:3000/login) and sign in. The app redirects to [the dashboard](http://localhost:3000/dashboard). The root URL still serves the starter page.
+4. Run `npm run dev`. Open [the login page](http://localhost:3000/login) and sign in. The app redirects to [the dashboard](http://localhost:3000/dashboard). The root URL introduces the study tools and links to the subject catalog.
 
 | Variable | Value |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL, such as `https://your-project-ref.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser-safe publishable key or legacy anon key |
 
-Both values are visible to the browser. Keep secret and service-role keys out of these variables. Restart the dev server after editing them and rebuild deployed apps after changing them. [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys)
+Without these values the home page remains available, sign-in is disabled, and dashboard requests redirect to login. Both values are visible to the browser. Keep secret and service-role keys out of these variables. Restart the dev server after editing them and rebuild deployed apps after changing them. [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys)
 
 ## Run checks without a Supabase account
 
@@ -46,7 +46,7 @@ npm run test:e2e
 | Change dashboard percentages | [Dashboard query](src/features/dashboard/queries.ts), [summary calculations](src/features/progress/summary.ts), [SQL function](supabase/migrations/20261212000000_study_progress.sql) |
 | Add a question format | [Answer controls](src/features/quiz/AnswerArea.tsx), [grading](src/features/quiz/grading.ts), then the unit and browser tests |
 | Debug missing notes or flags | [Quiz reads](src/features/quiz/queries.ts), [question state](src/features/quiz/useQuestionProgress.ts), [writes](src/features/quiz/progress.ts), [notebook reads](src/features/notes/queries.ts) |
-| Change shared styling or math rendering | [UI components](src/components/ui), [theme tokens](tailwind.config.ts) |
+| Change shared styling or math rendering | [UI components](src/components/ui), [design system](design-system/accamate/MASTER.md) and [theme tokens](design-system/accamate/tokens.css) |
 | Change a database column | [Database guide](docs/supabase.md), [generated types](src/lib/supabase/database.types.ts) |
 
 Routes compose feature components. Each feature keeps Supabase calls in its query module. [useResource](src/hooks/useResource.ts) ignores results from previous routes. Pass a stable loader or a callback memoized with its route parameters. [readPages](src/lib/supabase/readPages.ts) needs an exact count and a stable sort with a unique tie-breaker.

@@ -15,20 +15,13 @@ export function PageHeader({ title, icon, eyebrow, description }: PageHeaderProp
   const router = useRouter();
   return (
     <header className="flex items-center gap-4">
-      <button
-        type="button"
-        aria-label="Go back"
-        onClick={() => router.back()}
-        className="p-2 rounded-full hover:bg-acca-light dark:hover:bg-background-dark transition-colors"
-      >
-        <ArrowLeft className="w-6 h-6 text-text-secondary" />
+      <button type="button" aria-label="Go back" onClick={() => router.back()} className="btn btn-outline shrink-0 px-2">
+        <ArrowLeft />
       </button>
-      <div>
-        {eyebrow && <div className="text-acca text-sm font-bold uppercase tracking-wider mb-1">{eyebrow}</div>}
-        <h1 className={`font-black text-text-primary dark:text-text-darkPrimary flex items-center gap-3 ${eyebrow ? 'text-2xl' : 'text-3xl'}`}>
-          {icon} {title}
-        </h1>
-        {description && <p className="text-text-secondary mt-1">{description}</p>}
+      <div className="min-w-0">
+        <div className="eyebrow mb-1 flex items-center gap-2 [&>svg]:size-5">{icon}{eyebrow}</div>
+        <h1>{title}</h1>
+        {description && <p className="mt-1 text-muted-foreground">{description}</p>}
       </div>
     </header>
   );

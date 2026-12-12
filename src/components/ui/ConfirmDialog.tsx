@@ -28,10 +28,10 @@ export function ConfirmDialog({ title, description, confirmLabel, onConfirm, onC
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
       onCancel={onCancel}
-      className="m-auto w-[min(26rem,90vw)] rounded-md bg-background p-6 text-text-primary shadow-lg backdrop:bg-black/50 dark:bg-surface-dark dark:text-text-darkPrimary"
+      className="modal"
     >
       <h2 id={titleId} className="text-xl font-bold">{title}</h2>
-      <p id={descriptionId} className="mt-2 text-text-secondary dark:text-text-darkSecondary">{description}</p>
+      <p id={descriptionId} className="mt-2 text-muted-foreground">{description}</p>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <Button variant="outline" onClick={onCancel}>Cancel</Button>
         <Button onClick={onConfirm}>{confirmLabel}</Button>

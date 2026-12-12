@@ -1,3 +1,102 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html { scroll-padding-block: 5rem 7rem; }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display font-black leading-tight;
+    text-wrap: balance;
+    letter-spacing: -.025em;
+  }
+  h1 { font-size: clamp(min(1.75rem, 8.5vw), 3vw, 2.25rem); }
+  h2 { font-size: 1.375rem; }
+  h3 { font-size: 1.125rem; }
+  a, button, summary {
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color var(--ease), background-color var(--ease), border-color var(--ease), transform var(--press), box-shadow var(--press);
+  }
+  button:disabled { cursor: not-allowed; }
+  svg { flex-shrink: 0; }
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+  ::selection { background: var(--color-info); color: var(--color-background); }
+}
+
+@layer components {
+  .card { @apply min-w-0 rounded-[20px] border-2 border-border bg-card; }
+  .raised { box-shadow: 0 3px var(--color-edge); }
+  .raised:is(button, a):hover { @apply border-secondary; }
+  .raised:is(button, a):active { transform: translateY(3px); box-shadow: none; }
+  .btn {
+    @apply inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-2xl border-2 px-5 py-2 text-center font-display font-black leading-tight;
+    --lip: var(--color-edge);
+    box-shadow: 0 4px var(--lip);
+    margin-bottom: 4px;
+  }
+  .btn-primary {
+    @apply border-primary bg-primary;
+    color: var(--color-on-primary);
+    --lip: var(--color-primary-edge);
+  }
+  .btn-primary:not(:disabled):hover { background: var(--color-primary-edge); border-color: var(--color-primary-edge); }
+  .btn-outline { @apply border-border bg-card text-foreground; }
+  .btn-outline:not(:disabled):hover { @apply border-secondary bg-sky text-info; }
+  .btn-link, .tool {
+    @apply my-0 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border-0 p-2 font-bold text-muted-foreground shadow-none;
+  }
+  .utility-icon { min-width: 44px; min-height: 44px; padding: 0; }
+  .btn-link { @apply text-info; }
+  .btn-link:not(:disabled):hover, .tool:hover { @apply bg-muted text-foreground; }
+  .btn:not(:disabled):active, .tool:active { transform: translateY(3px); box-shadow: none; }
+  .btn:disabled { @apply border-border bg-muted text-muted-foreground shadow-none; }
+  .btn-compact { @apply min-h-11 rounded-xl px-3 text-sm; }
+  .btn-large { @apply min-h-14 px-7 text-lg; }
+  .field {
+    @apply min-h-12 w-full min-w-0 rounded-xl border-2 border-control bg-card px-4 py-3 text-base text-foreground placeholder:text-muted-foreground;
+    transition: border-color var(--ease);
+  }
+  .field:focus { @apply border-secondary; }
+  .eyebrow { @apply font-display text-xs font-black uppercase tracking-[.12em] text-brand; }
+  .badge { @apply inline-flex w-fit items-center gap-2 rounded-xl px-3 py-1.5 font-display text-sm font-black; }
+  .panel { @apply card p-5 sm:p-6; }
+  .modal { @apply card m-auto max-h-[85dvh] w-[min(28rem,90vw)] overflow-auto p-6 text-foreground shadow-xl backdrop:bg-black/60; }
+  .feedback { @apply flex flex-wrap items-center gap-3 rounded-2xl p-4; }
+  .study-layout { @apply grid min-w-0 items-start gap-7 xl:grid-cols-[minmax(0,1fr)_19rem]; }
+  .reading {
+    @apply prose max-w-none text-foreground dark:prose-invert prose-headings:text-foreground prose-a:text-info prose-strong:text-foreground;
+  }
+  .reading > :first-child { margin-top: 0; }
+  .reading > :last-child { margin-bottom: 0; }
+  .reading :is(pre,table,.katex-display), .math { max-width: 100%; overflow-x: auto; }
+  .reading table { display: block; }
+  .reading a { @apply inline-flex min-h-11 min-w-11 items-center; }
+  .pop { animation: pop 300ms ease-out; }
+  .shake { animation: shake 260ms ease-out; }
+}
+
+@keyframes pop {
+  0% { transform: scale(.88); }
+  65% { transform: scale(1.04); }
+}
+@keyframes shake {
+  30%, 75% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:active, .tool:active, .raised:active { transform: none !important; }
+}

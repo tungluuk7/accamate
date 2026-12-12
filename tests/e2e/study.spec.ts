@@ -32,6 +32,7 @@ async function mockStudyData(page: Page, options: {
   failLoad?: boolean;
   masteredFirst?: boolean;
   missingKey?: boolean;
+  immediate?: boolean;
 } = {}) {
   await signIn(page);
   const writes: Record<string, unknown>[] = [];
@@ -40,11 +41,21 @@ async function mockStudyData(page: Page, options: {
       { subject_id: 'F3', chapter_id: 'basics', total: 2, correct: 1, mistakes: 0, flagged: 0 },
     ],
     chapters: [{ id: 'basics', title: 'Basics', type: 'PRACTICE' }],
-    resources: [],
+    resources: [{ id: 'guide', title: 'Worked examples', url: 'https://example.com/guide' }],
+    formulas: [{ id: 'margin', title: 'Margin', formula_content: 'P / R' }],
+    user_progress: [{
+      personal_note: 'My saved tip',
+      question: { id: 'one', content: 'Select both accounts', explanation: 'Review the ledger.' },
+    }],
     user_settings: [],
     questions: questions.map((question, index) => ({
       ...question,
-      correct_option: options.missingKey && index === 0 ? null : question.correct_option,
+      ...(options.immediate && {
+        question_type: index === 0 ? 'SINGLE' : 'TRUE_FALSE',
+        option_a: index === 0 ? 'Office' : null,
+        option_b: index === 0 ? 'Inventory' : null,
+      }),
+      correct_option: options.immediate ? 'B' : options.missingKey && index === 0 ? null : question.correct_option,
       user_progress: options.masteredFirst && index === 0 ? [{ is_correct: true }] : [],
     })),
   };
@@ -179,4 +190,56 @@ test('cancel keeps an unsaved draft and explicit exit discards it', async ({ pag
   await page.getByRole('button', { name: 'Leave question' }).click();
   await expect(page).toHaveURL(/\/dashboard\/F3$/);
   expect(writes).toHaveLength(0);
+});
+
+test('number keys, Enter and text editing stay independent in a quiz', async ({ page }) => {
+  const writes = await mockStudyData(page);
+  await page.goto(quiz);
+  await expect(page.getByText('Select both accounts')).toBeVisible();
+  await page.keyboard.press('1');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Incorrect' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next Question' })).toBeEnabled();
+  expect(writes[0].is_correct).toBe(false);
+  await page.keyboard.press('Enter');
+  await page.getByLabel('Your answer').fill('COS');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Correct!', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Complete Quiz' })).toBeEnabled();
+  expect(writes[1].is_correct).toBe(true);
+});
+
+test('single and true/false answers grade immediately and only once', async ({ page }) => {
+  const writes = await mockStudyData(page, { immediate: true });
+  await page.goto(quiz);
+  await page.getByRole('button', { name: /Inventory/ }).click();
+  await expect(page.getByRole('heading', { name: 'Correct!', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Next Question' }).click();
+  await expect(page.getByRole('button', { name: /False/ })).toBeVisible();
+  await page.keyboard.press('1');
+  await expect(page.getByRole('heading', { name: 'Incorrect' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Complete Quiz' })).toBeEnabled();
+  await page.keyboard.press('2');
+  expect(writes.map(write => write.is_correct)).toEqual([true, false]);
+});
+
+test('mobile study navigation, resource links and formula filtering', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+  await mockStudyData(page);
+  await page.goto('/dashboard/F3');
+  await page.getByRole('button', { name: 'Resources' }).click();
+  await expect(page.getByRole('link', { name: 'View / Download' })).toHaveAttribute('href', 'https://example.com/guide');
+  const nav = page.getByRole('navigation');
+  await nav.getByText('Formulas').click();
+  await expect(page.getByText('Margin', { exact: true })).toBeVisible();
+  await page.getByLabel('Search formulas').fill('xyz');
+  await expect(page.getByText('No formulas found.')).toBeVisible();
+  await nav.getByText('My notes').click();
+  await expect(page.getByText('My saved tip')).toBeVisible();
+  await nav.getByText('Review').click();
+  await expect(page.getByRole('button', { name: /Redo Mistakes/ })).toBeDisabled();
+  await nav.getByText('Learn').click();
+  await expect(page.getByText('Applied Knowledge')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });

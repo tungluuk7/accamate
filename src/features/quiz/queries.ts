@@ -1,4 +1,4 @@
-import { requireUser, supabase } from '@/lib/supabase/client';
+import { requireUser, getSupabase } from '@/lib/supabase/client';
 import { readPages } from '@/lib/supabase/readPages';
 
 export async function loadQuiz(subjectId: string, topicId: string, resume: boolean) {
@@ -6,7 +6,7 @@ export async function loadQuiz(subjectId: string, topicId: string, resume: boole
   const review = topicId === 'mistakes' || topicId === 'flagged';
 
   const questions = await readPages((from, to) => {
-    const query = supabase.from('questions')
+    const query = getSupabase().from('questions')
       .select(`
         id, content, question_type, correct_option, explanation,
         option_a, option_b, option_c, option_d, option_e, option_f,

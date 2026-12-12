@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { gradeMultiple, gradeShortAnswer } from '../src/features/quiz/grading.ts';
-import { dashboardProgress, subjectProgress } from '../src/features/progress/summary.ts';
+import { dashboardProgress, formatProgress, subjectProgress } from '../src/features/progress/summary.ts';
 import { readPages } from '../src/lib/supabase/readPages.ts';
 
 test('pagination follows the actual API limit and reads past 1,000 records', async () => {
@@ -32,6 +32,14 @@ test('short answers support alternatives, whitespace and mixed case', () => {
   assert.equal(gradeShortAnswer('Cost of sales; COS', ' cos '), true);
   assert.equal(gradeShortAnswer('Cost of sales; COS', 'Cost'), false);
   assert.equal(gradeShortAnswer('COS;', ' '), false);
+});
+
+test('large papers show partial mastery until every question is correct', () => {
+  assert.equal(formatProgress(0, 816), '0%');
+  assert.equal(formatProgress(1, 816), '<1%');
+  assert.equal(formatProgress(408, 816), '50%');
+  assert.equal(formatProgress(815, 816), '>99%');
+  assert.equal(formatProgress(816, 816), '100%');
 });
 
 test('chapter summaries include unassigned questions and weight by question count', () => {

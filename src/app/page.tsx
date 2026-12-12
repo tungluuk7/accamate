@@ -1,65 +1,61 @@
-import Image from "next/image";
+import Link from 'next/link';
+import { ArrowRight, BookOpen, ChevronDown, GraduationCap, Target, Zap } from 'lucide-react';
+import { Mate, PublicHeader } from '@/components/layout/Brand';
+import { ACCA_SUBJECTS } from '@/lib/constants';
+
+const features = [
+  { Icon: BookOpen, color: 'text-info bg-sky', title: 'Study by chapter', copy: 'Keep theory notes and key formulas together for each paper.' },
+  { Icon: Zap, color: 'text-gold bg-cream', title: 'Practise with feedback', copy: 'Check your answers and see the reasoning while it’s fresh.' },
+  { Icon: Target, color: 'text-success bg-mint', title: 'Track your progress', copy: 'See what you’ve mastered and revisit mistakes or flagged questions.' },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <PublicHeader />
+      <main id="main" className="mx-auto max-w-[1200px] px-5 pb-12 sm:px-8">
+        <section className="grid items-center gap-x-6 pb-10 pt-4 text-center md:grid-cols-[1.15fr_1fr] md:py-[clamp(3rem,8vh,6rem)] md:text-left">
+          <Mate className="mx-auto w-[min(72vw,20rem)] md:order-last md:w-full" />
+          <div>
+            <p className="badge mb-4 bg-blush text-brand"><GraduationCap size={20} /> ACCA study companion</p>
+            <h1 className="text-[clamp(2.1rem,4.65vw,4.2rem)] font-[1000] leading-[1.07] tracking-[-.045em]">
+              Master ACCA,<br /><span className="text-brand">one step at a time.</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-[29rem] text-lg leading-relaxed text-muted-foreground md:mx-0 lg:text-xl">
+              From your first chapter to your final exam, build confidence with focused practice and instant feedback.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3 md:justify-start">
+              <Link href="/dashboard" className="btn btn-primary btn-large w-full sm:w-auto">Get started <ArrowRight /></Link>
+              <a href="#subjects" className="btn btn-outline btn-large w-full sm:w-auto">Explore subjects <ChevronDown size={20} /></a>
+            </div>
+          </div>
+        </section>
+        <section aria-label="Study tools" className="grid gap-4 md:grid-cols-3 lg:gap-6">
+          {features.map(({ Icon, color, title, copy }) => (
+            <div key={title} className="panel raised flex gap-4 md:block lg:flex">
+              <span className={`inline-flex size-14 shrink-0 items-center justify-center rounded-2xl md:mb-4 lg:mb-0 ${color}`}>
+                <Icon size={30} strokeWidth={2.5} />
+              </span>
+              <div>
+                <h2 className="mb-1 text-xl">{title}</h2>
+                <p className="text-muted-foreground">{copy}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+        <section id="subjects" className="mt-20 border-t-2 border-border pt-12">
+          <h2 className="mb-6 text-3xl">Explore ACCA subjects</h2>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {ACCA_SUBJECTS.map(subject => (
+              <Link key={subject.id} href={`/dashboard/${subject.id}`} className="card raised flex items-center gap-3 p-4 font-bold">
+                <span className="badge shrink-0 bg-blush text-brand">{subject.id}</span>
+                {subject.name} ({subject.code})
+                <ArrowRight size={18} className="ml-auto text-muted-foreground" />
+              </Link>
+            ))}
+          </div>
+        </section>
       </main>
-    </div>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { supabase } from '@/lib/supabase/client';
+import { getSupabase } from '@/lib/supabase/client';
 import { saveProgress, type ProgressChange } from './progress';
 import type { QuizQuestionData } from './queries';
 
@@ -19,7 +19,7 @@ export function useQuestionProgress(userId: string, question: QuizQuestionData) 
     setSaving(change.kind);
     setFailed(null);
     try {
-      await saveProgress(supabase, userId, question.id, change);
+      await saveProgress(getSupabase(), userId, question.id, change);
       if (change.kind === 'flag') setIsFlagged(change.flagged);
       if (change.kind === 'note') setSavedNote(change.text);
     } catch (error) {

@@ -1,3 +1,4 @@
+import { BookOpen } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 type EmptyStateProps = {
@@ -9,12 +10,11 @@ type EmptyStateProps = {
 };
 
 export function EmptyState({ title, description, icon, children, fullPage }: EmptyStateProps) {
-  const layout = fullPage ? 'min-h-screen bg-surface dark:bg-background-dark' : '';
   return (
-    <div className={`flex flex-col items-center justify-center gap-3 text-center ${layout}`}>
-      {icon}
-      <h2 className="text-xl font-bold text-text-primary dark:text-text-darkPrimary">{title}</h2>
-      {description && <p className="text-text-secondary">{description}</p>}
+    <div className={`flex flex-col items-center justify-center gap-3 p-6 text-center ${fullPage ? 'min-h-[65dvh]' : ''}`}>
+      <span className="rounded-2xl bg-blush p-4 text-brand">{icon ?? <BookOpen />}</span>
+      <h2>{title}</h2>
+      {description && <p className="max-w-sm text-muted-foreground">{description}</p>}
       {children}
     </div>
   );

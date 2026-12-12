@@ -1,100 +1,87 @@
-import { Button } from '@/components/ui/Button';
-import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import { useState } from 'react';
-import { CheckSquare } from 'lucide-react';
+import { Check, X } from 'lucide-react';
+import { MarkdownRenderer } from '@/components/ui/MarkdownRenderer';
 import type { QuizQuestionData } from './queries';
 import { correctKeys, gradeMultiple, gradeShortAnswer } from './grading';
 
-export function AnswerArea({ question, result, onAnswer, onSkip, isLast }: {
-  question: QuizQuestionData;
-  result: boolean | null;
-  onAnswer: (correct: boolean) => void;
-  onSkip: () => void;
-  isLast: boolean;
-}) {
-  const [selectedSingle, setSelectedSingle] = useState<string | null>(null);
-  const [selectedMultiple, setSelectedMultiple] = useState<string[]>([]);
-  const [shortAnswerValue, setShortAnswerValue] = useState("");
-  const isAnswered = result !== null;
-  const isCorrect = result === true;
-  const correctOption = question.correct_option?.trim() ?? '';
-  const qType = question.question_type || 'SINGLE';
-  const options: [string, string | null | undefined][] = [
-    ['A', question.option_a || 'True'],
-    ['B', question.option_b || 'False'],
-    ['C', question.option_c],
-    ['D', question.option_d],
-    ['E', question.option_e],
-    ['F', question.option_f],
-  ];
+export function useAnswers(question: QuizQuestionData, onAnswer: (correct: boolean) => void) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [text, setText] = useState('');
+  const key = question.correct_option?.trim() ?? '';
+  const short = question.question_type === 'SHORT_ANSWER';
+  const multiple = question.question_type === 'MULTIPLE';
+  const options = [
+    { letter: 'A', value: question.option_a || 'True' },
+    { letter: 'B', value: question.option_b || 'False' },
+    { letter: 'C', value: question.option_c },
+    { letter: 'D', value: question.option_d },
+    { letter: 'E', value: question.option_e },
+    { letter: 'F', value: question.option_f },
+  ].filter(option => option.value);
 
-  function handleManualCheck() {
-    onAnswer(qType === 'MULTIPLE'
-      ? gradeMultiple(correctOption, selectedMultiple)
-      : gradeShortAnswer(correctOption, shortAnswerValue));
-  }
-
-  const handleSelectOption = (key: string) => {
-    if (isAnswered) return;
-    if (qType === 'SINGLE' || question.question_type === 'TRUE_FALSE') {
-      setSelectedSingle(key);
-      const correct = key === correctOption;
-      onAnswer(correct);
-    } else if (question.question_type === 'MULTIPLE') {
-      setSelectedMultiple(prev => prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]);
+  function select(letter: string) {
+    if (multiple) {
+      setSelected(prev => prev.includes(letter) ? prev.filter(k => k !== letter) : [...prev, letter]);
+    } else {
+      setSelected([letter]);
+      onAnswer(letter === key);
     }
-  };
-
-  if (!correctOption) {
-    return (
-      <div className="space-y-3">
-        <p role="status">This question has no answer key. Skipping it won’t affect your score.</p>
-        <button className="font-medium text-acca underline" onClick={onSkip}>
-          {isLast ? 'Skip and finish' : 'Skip question'}
-        </button>
-      </div>
-    );
-  }
-  if (qType === 'SHORT_ANSWER') {
-    return (
-      <div className="flex flex-col gap-4">
-        <input type="text" placeholder="Type your answer here..." value={shortAnswerValue} onChange={(e) => setShortAnswerValue(e.target.value)} disabled={isAnswered} className={`w-full p-6 border-2 rounded-md bg-background dark:bg-surface-dark text-text-primary dark:text-text-darkPrimary text-xl focus:outline-none transition-colors ${isAnswered ? (isCorrect ? 'border-[#16A34A] bg-[#F0FDF4] dark:bg-[#14532D]' : 'border-acca bg-acca-light dark:bg-[#7F1D1D]') : 'border-border dark:border-border-dark focus:border-acca'}`} />
-        {!isAnswered && (
-          <Button size="large" onClick={handleManualCheck} disabled={!shortAnswerValue.trim()}>
-            Check Answer
-          </Button>
-        )}
-      </div>
-    );
   }
 
-  const keys = correctKeys(correctOption);
+  const canCheck = short ? Boolean(text.trim()) : multiple && selected.length > 0;
+  function check() {
+    if (canCheck) onAnswer(multiple ? gradeMultiple(key, selected) : gradeShortAnswer(key, text));
+  }
+  return { selected, text, setText, key, short, multiple, options, select, canCheck, check };
+}
+
+export function AnswerArea({ answers, result }: {
+  answers: ReturnType<typeof useAnswers>;
+  result: boolean | null;
+}) {
+  const { key, short, text, setText, options, selected, select } = answers;
+  const answered = result !== null;
+
+  if (!key) return (
+    <p role="status" className="feedback bg-sky text-info">This question has no answer key. Skipping it won’t affect your score.</p>
+  );
+
+  if (short) return (
+    <label className="block font-bold">
+      Your answer
+      <input type="text" autoComplete="off" placeholder="Type your answer" value={text}
+        onChange={e => setText(e.target.value)} disabled={answered}
+        className={`field mt-2 p-4 text-lg ${!answered ? '' : result
+          ? 'border-success bg-mint text-success' : 'shake border-destructive bg-coral text-destructive'}`} />
+    </label>
+  );
+
+  const keys = correctKeys(key);
   return (
-    <div className="flex flex-col gap-3">
-      {options.map(([key, value]) => {
-        if (!value) return null;
-        let style = "bg-background dark:bg-surface-dark border-border dark:border-border-dark text-text-primary dark:text-text-darkPrimary hover:border-acca";
-        const isSelected = qType === 'MULTIPLE' ? selectedMultiple.includes(key) : selectedSingle === key;
-        if (isAnswered) {
-
-          if (keys.includes(key)) style = "bg-[#F0FDF4] border-[#16A34A] text-[#166534] dark:bg-[#14532D] dark:text-[#4ADE80]";
-          else if (isSelected) style = "bg-acca-light border-acca text-acca dark:bg-[#7F1D1D] dark:text-[#FCA5A5]";
-          else style = "bg-surface dark:bg-background-dark border-border opacity-50";
-        } else if (isSelected) style = "border-acca ring-1 ring-acca";
+    <div className="grid gap-4">
+      {options.map(({ letter, value }, index) => {
+        const chosen = selected.includes(letter);
+        const correct = answered && keys.includes(letter);
+        const wrong = answered && chosen && !correct;
+        let color = 'border-edge bg-card enabled:hover:border-secondary enabled:hover:bg-sky';
+        if (correct) color = 'border-success bg-mint text-success';
+        else if (wrong) color = 'shake border-destructive bg-coral text-destructive';
+        else if (chosen) color = 'border-secondary bg-sky text-info';
+        else if (answered) color = 'border-border bg-muted text-muted-foreground';
         return (
-          <button key={key} onClick={() => handleSelectOption(key)} disabled={isAnswered} className={`w-full flex items-center p-4 rounded-md border-2 transition-all text-left ${style}`}>
-            <span className={`w-8 h-8 flex items-center justify-center rounded mr-4 shrink-0 font-bold ${qType === 'MULTIPLE' ? 'rounded-md border-2' : 'rounded-full border border-current'}`}>{qType === 'MULTIPLE' && isSelected ? <CheckSquare className="w-5 h-5 text-acca" /> : key}</span>
-            <span className="text-lg flex-1">
-              <MarkdownRenderer inline>{value}</MarkdownRenderer>
+          <button key={letter} type="button" aria-pressed={chosen} data-answer=""
+            aria-keyshortcuts={String(index + 1)} onClick={() => select(letter)} disabled={answered}
+            className={`flex min-h-16 w-full min-w-0 items-center gap-4 rounded-2xl border-2 border-b-4 p-3 text-left text-lg font-bold enabled:active:translate-y-0.5 sm:px-5 ${color}`}>
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-current font-display text-base font-black">
+              {letter}
             </span>
+            <span className="math min-w-0 flex-1"><MarkdownRenderer inline>{value}</MarkdownRenderer></span>
+            {correct || (chosen && !answered) ? <Check aria-label={correct ? 'Correct answer' : 'Selected'} />
+              : wrong ? <X aria-label="Incorrect answer" /> :
+                <kbd aria-hidden="true" className="hidden text-sm text-muted-foreground sm:block">{index + 1}</kbd>}
           </button>
         );
       })}
-      {qType === 'MULTIPLE' && !isAnswered && (
-        <Button size="large" className="mt-2" onClick={handleManualCheck} disabled={!selectedMultiple.length}>
-          Check Answers
-        </Button>
-      )}
     </div>
   );
 }

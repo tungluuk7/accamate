@@ -1,0 +1,62 @@
+:root {
+  --color-primary: #D71842;
+  --color-on-primary: #FFFFFF;
+  --color-primary-edge: #A80E31;
+  --color-brand: #CB1239;
+  --color-blush: #FFF0F2;
+  --color-secondary: #1479BD;
+  --color-on-secondary: #FFFFFF;
+  --color-info: #0067A5;
+  --color-sky: #E6F6FF;
+  --color-accent: #07915C;
+  --color-on-accent: #092C23;
+  --color-success: #08734B;
+  --color-mint: #E2FAED;
+  --color-reward: #FFBA21;
+  --color-gold: #895000;
+  --color-cream: #FFF5D8;
+  --color-destructive: #B12431;
+  --color-on-destructive: #FFFFFF;
+  --color-coral: #FFEBE7;
+  --color-background: #FFFFFF;
+  --color-foreground: #222B40;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #222B40;
+  --color-muted: #F6F8FB;
+  --color-muted-foreground: #556279;
+  --color-border: #E1E6ED;
+  --color-edge: #D6DDE6;
+  --color-control: #828DA0;
+  --color-ring: #0569C4;
+  --font-heading: "Nunito Variable", system-ui, sans-serif;
+  --font-body: "Nunito Sans Variable", system-ui, sans-serif;
+  --press: 100ms ease-out;
+  --ease: 180ms ease-out;
+}
+
+:root.dark {
+  --color-accent: #30CD92;
+  --color-brand: #FF92A6;
+  --color-blush: #422333;
+  --color-secondary: #52C0FF;
+  --color-on-secondary: #10243B;
+  --color-info: #7CD3FF;
+  --color-sky: #163650;
+  --color-success: #68EBB1;
+  --color-mint: #153D33;
+  --color-gold: #FFD465;
+  --color-cream: #43331D;
+  --color-destructive: #FFAFA9;
+  --color-on-destructive: #2F1222;
+  --color-coral: #46262C;
+  --color-background: #101826;
+  --color-foreground: #F5F7FB;
+  --color-card: #192437;
+  --color-card-foreground: #F5F7FB;
+  --color-muted: #202E43;
+  --color-muted-foreground: #BDCBDF;
+  --color-border: #36455C;
+  --color-edge: #40516A;
+  --color-control: #8B9BB3;
+  --color-ring: #7CD3FF;
+}

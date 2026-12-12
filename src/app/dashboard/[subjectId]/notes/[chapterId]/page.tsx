@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -33,34 +32,13 @@ export default function ChapterNotesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-surface dark:bg-background-dark p-4 md:p-8 transition-colors">
-      <div className="max-w-4xl mx-auto space-y-6">
-
-        <Card className="p-6 sticky top-4 z-10">
-          <PageHeader
-            eyebrow={`${subjectId} Notebook`}
-            title={chapter.title}
-            icon={<BookOpen className="text-acca w-6 h-6" />}
-          />
-        </Card>
-
-        {/* Khung chứa Lý thuyết (như trang giấy trắng) */}
-        <Card className="p-8 md:p-12">
-
-          {/* NẾU KHÔNG CÓ NỘI DUNG */}
-          {!chapter.theory_content ? (
-            <div className="text-center py-20 text-text-secondary italic">
-              This chapter has no theory notes yet.
-            </div>
-          ) : (
-            /* SỨC MẠNH CỦA TAILWIND TYPOGRAPHY NẰM Ở CLASS "prose" */
-            <div className="prose prose-lg dark:prose-invert prose-headings:text-acca prose-a:text-blue-600 max-w-none">
-              <MarkdownRenderer>{chapter.theory_content}</MarkdownRenderer>
-            </div>
-          )}
-
-        </Card>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-7">
+      <PageHeader eyebrow={`${subjectId} Notebook`} title={chapter.title} icon={<BookOpen />} />
+      {chapter.theory_content ? (
+        <article className="reading border-t-2 border-border pt-7 leading-relaxed sm:prose-lg">
+          <MarkdownRenderer>{chapter.theory_content}</MarkdownRenderer>
+        </article>
+      ) : <EmptyState title="This chapter has no theory notes yet." />}
     </div>
   );
 }

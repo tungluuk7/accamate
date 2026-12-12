@@ -8,6 +8,16 @@ function percentage(correct: number, total: number) {
   return total ? Math.round(correct * 100 / total) : 0;
 }
 
+// Keep the first and last attempts visible even on very large papers.
+export function formatProgress(correct: number, total: number) {
+  const rounded = percentage(correct, total);
+  if (correct > 0 && correct < total) {
+    if (rounded === 0) return '<1%';
+    if (rounded === 100) return '>99%';
+  }
+  return `${rounded}%`;
+}
+
 export function dashboardProgress(rows: SummaryRow[]) {
   const progress: Record<string, number> = {};
   for (const row of rows) progress[row.subject_id] = percentage(row.correct, row.total);
@@ -28,5 +38,5 @@ export function subjectProgress(rows: SummaryRow[]) {
     flaggedCount += row.flagged;
     if (row.chapter_id) chapters.set(row.chapter_id, { total: row.total, correct: row.correct });
   }
-  return { progress: percentage(correct, total), mistakesCount, flaggedCount, chapters };
+  return { total, correct, progress: percentage(correct, total), mistakesCount, flaggedCount, chapters };
 }

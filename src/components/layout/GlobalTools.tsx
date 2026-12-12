@@ -1,39 +1,30 @@
-"use client";
+'use client';
 
-import { useTheme } from "next-themes";
-import { useAudio } from "@/components/providers/AudioProvider";
-import { Moon, Sun, Volume2, VolumeX } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useTheme } from 'next-themes';
+import { useAudio } from '@/components/providers/AudioProvider';
+import { Moon, Sun, Headphones, Volume2 } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
 
 const subscribe = () => () => {};
 
 export function GlobalTools() {
-  const { theme, setTheme } = useTheme();
-  const { isPlaying, togglePlay } = useAudio();
-  // Render the theme controls only after hydration.
+  const { resolvedTheme, setTheme } = useTheme();
+  const { isPlaying, togglePlay, failed } = useAudio();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
-
-  if (!mounted) return null;
+  const dark = mounted && resolvedTheme === 'dark';
+  const audioLabel = isPlaying ? 'Mute Music' : 'Play Lofi';
 
   return (
-    <div className="fixed bottom-6 right-6 flex flex-col gap-3 z-50">
-      {/* Nút bật/tắt nhạc */}
-      <button
-        onClick={togglePlay}
-        className="p-3 bg-background dark:bg-surface-dark border border-border dark:border-border-dark rounded-full shadow-sm hover:border-acca dark:hover:border-acca text-text-secondary hover:text-acca dark:text-text-darkSecondary dark:hover:text-acca transition-all duration-200"
-        title={isPlaying ? "Mute Music" : "Play Lofi"}
-      >
-        {isPlaying ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+    <div className="relative flex shrink-0 items-center gap-[8px]">
+      <button onClick={togglePlay} className={`tool utility-icon ${isPlaying ? 'bg-sky text-info' : ''}`}
+        title={audioLabel} aria-label={audioLabel} aria-pressed={isPlaying}>
+        {isPlaying ? <Volume2 size={22} /> : <Headphones size={22} />}
       </button>
-
-      {/* Nút Dark/Light Mode */}
-      <button
-        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        className="p-3 bg-background dark:bg-surface-dark border border-border dark:border-border-dark rounded-full shadow-sm hover:border-acca dark:hover:border-acca text-text-secondary hover:text-acca dark:text-text-darkSecondary dark:hover:text-acca transition-all duration-200"
-        title="Toggle Theme"
-      >
-        {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+      <button className="tool utility-icon" onClick={() => setTheme(dark ? 'light' : 'dark')}
+        title="Toggle Theme" aria-label="Dark mode" aria-pressed={dark}>
+        {dark ? <Sun size={22} /> : <Moon size={22} />}
       </button>
+      {failed && <span role="alert" className="absolute right-0 top-full z-30 w-44 rounded-xl bg-coral p-2 text-sm text-destructive">Audio unavailable. Try again.</span>}
     </div>
   );
 }
